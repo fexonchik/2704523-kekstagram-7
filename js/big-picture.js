@@ -1,5 +1,7 @@
 import { isEscapeKey } from './util.js';
 
+const COMMENTS_PER_PORTION = 5;
+
 const bigPictureElement = document.querySelector('.big-picture');
 const bigPictureImage = bigPictureElement.querySelector('.big-picture__img img');
 const likesCountElement = bigPictureElement.querySelector('.likes-count');
@@ -9,6 +11,9 @@ const commentsListElement = bigPictureElement.querySelector('.social__comments')
 const commentCountBlock = bigPictureElement.querySelector('.social__comment-count');
 const commentsLoaderButton = bigPictureElement.querySelector('.comments-loader');
 const cancelButton = bigPictureElement.querySelector('.big-picture__cancel');
+
+let currentComments = [];
+let commentsShown = 0;
 
 /**
  * Создаёт DOM-элемент одного комментария.
@@ -37,18 +42,26 @@ function createCommentElement({ avatar, name, message }) {
 }
 
 /**
- * Отрисовывает список комментариев в окне полноразмерного просмотра.
- * @param {Array<Object>} comments - Массив комментариев.
+ * Отрисовывает следующую порцию комментариев и обновляет счётчик.
  */
-function renderComments(comments) {
-  commentsListElement.innerHTML = '';
+function renderCommentsPortion() {
+  const previousShown = commentsShown;
+  commentsShown = Math.min(commentsShown + COMMENTS_PER_PORTION, currentComments.length);
+
   const fragment = document.createDocumentFragment();
-
-  comments.forEach((comment) => {
-    fragment.appendChild(createCommentElement(comment));
-  });
-
+  for (let i = previousShown; i < commentsShown; i++) {
+    fragment.appendChild(createCommentElement(currentComments[i]));
+  }
   commentsListElement.appendChild(fragment);
+
+  commentCountBlock.firstChild.textContent = `${commentsShown} из `;
+  commentsCountElement.textContent = currentComments.length;
+
+  if (commentsShown >= currentComments.length) {
+    commentsLoaderButton.classList.add('hidden');
+  } else {
+    commentsLoaderButton.classList.remove('hidden');
+  }
 }
 
 /**
@@ -78,7 +91,15 @@ function onCancelButtonClick() {
   closeBigPicture();
 }
 
+/**
+ * Обработчик клика по кнопке «Загрузить ещё».
+ */
+function onCommentsLoaderClick() {
+  renderCommentsPortion();
+}
+
 cancelButton.addEventListener('click', onCancelButtonClick);
+commentsLoaderButton.addEventListener('click', onCommentsLoaderClick);
 
 /**
  * Открывает окно полноразмерного просмотра и заполняет его данными фотографии.
@@ -88,13 +109,14 @@ function openBigPicture({ url, description, likes, comments }) {
   bigPictureImage.src = url;
   bigPictureImage.alt = description;
   likesCountElement.textContent = likes;
-  commentsCountElement.textContent = comments.length;
   socialCaptionElement.textContent = description;
 
-  renderComments(comments);
+  currentComments = comments;
+  commentsShown = 0;
+  commentsListElement.innerHTML = '';
 
-  commentCountBlock.classList.add('hidden');
-  commentsLoaderButton.classList.add('hidden');
+  commentCountBlock.classList.remove('hidden');
+  renderCommentsPortion();
 
   bigPictureElement.classList.remove('hidden');
   document.body.classList.add('modal-open');
