@@ -7,10 +7,11 @@ const pictureTemplate = document.querySelector('#picture')
  * @param {Object} photo - Объект с данными фотографии.
  * @returns {HTMLElement} DOM-элемент миниатюры.
  */
-function createThumbnail({ url, description, likes, comments }) {
+function createThumbnail({ id, url, description, likes, comments }) {
   const thumbnail = pictureTemplate.cloneNode(true);
   const image = thumbnail.querySelector('.picture__img');
 
+  thumbnail.dataset.thumbnailId = id;
   image.src = url;
   image.alt = description;
   thumbnail.querySelector('.picture__likes').textContent = likes;
@@ -20,10 +21,11 @@ function createThumbnail({ url, description, likes, comments }) {
 }
 
 /**
- * Отрисовывает миниатюры фотографий в контейнер .pictures.
+ * Отрисовывает миниатюры фотографий в контейнер .pictures и вешает обработчик клика.
  * @param {Array<Object>} photos - Массив объектов фотографий.
+ * @param {Function} onThumbnailClick - Колбэк при клике на миниатюру.
  */
-function renderThumbnails(photos) {
+function renderThumbnails(photos, onThumbnailClick) {
   const container = document.querySelector('.pictures');
   const fragment = document.createDocumentFragment();
 
@@ -32,6 +34,19 @@ function renderThumbnails(photos) {
   });
 
   container.appendChild(fragment);
+
+  container.addEventListener('click', (evt) => {
+    const thumbnail = evt.target.closest('[data-thumbnail-id]');
+    if (!thumbnail) {
+      return;
+    }
+
+    evt.preventDefault();
+    const photo = photos.find((item) => item.id === Number(thumbnail.dataset.thumbnailId));
+    if (photo) {
+      onThumbnailClick(photo);
+    }
+  });
 }
 
 export { renderThumbnails };
