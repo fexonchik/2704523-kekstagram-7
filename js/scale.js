@@ -2,6 +2,7 @@ const SCALE_STEP = 25;
 const MIN_SCALE = 25;
 const MAX_SCALE = 100;
 const DEFAULT_SCALE = 100;
+const PERCENT_DIVISOR = 100;
 
 const smallerButton = document.querySelector('.scale__control--smaller');
 const biggerButton = document.querySelector('.scale__control--bigger');
@@ -13,7 +14,7 @@ const previewImage = document.querySelector('.img-upload__preview img');
  * @param {number} value - Значение масштаба в процентах.
  */
 function scaleImage(value) {
-  previewImage.style.transform = `scale(${value / 100})`;
+  previewImage.style.transform = `scale(${value / PERCENT_DIVISOR})`;
   scaleInput.value = `${value}%`;
 }
 

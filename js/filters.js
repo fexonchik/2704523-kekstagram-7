@@ -1,4 +1,5 @@
 const RANDOM_PICTURES_COUNT = 10;
+const RANDOM_SORT_THRESHOLD = 0.5;
 
 const Filter = {
   DEFAULT: 'filter-default',
@@ -20,11 +21,11 @@ function getFilteredPhotos() {
   switch (currentFilter) {
     case Filter.RANDOM:
       return [...sourcePhotos]
-        .sort(() => Math.random() - 0.5)
+        .sort(() => Math.random() - RANDOM_SORT_THRESHOLD)
         .slice(0, RANDOM_PICTURES_COUNT);
     case Filter.DISCUSSED:
       return [...sourcePhotos]
-        .sort((a, b) => b.comments.length - a.comments.length);
+        .sort((firstPhoto, secondPhoto) => secondPhoto.comments.length - firstPhoto.comments.length);
     default:
       return [...sourcePhotos];
   }
